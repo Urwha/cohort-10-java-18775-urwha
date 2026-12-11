@@ -15,7 +15,7 @@ Closes #
 
 ## Checklist
 
-- [ ] Branch is based on `develop` and named `feature/prNN-short-name`
+- [ ] Branch is based on `main` and named `feature/prNN-short-name`
 - [ ] Tests added or updated, and `./gradlew test` passes
 - [ ] No secrets or credentials committed
 - [ ] Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:` ...)

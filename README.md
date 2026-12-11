@@ -70,6 +70,43 @@ Never edit a migration that has already run. Add a new `V<next>__description.sql
 | `contact_emails` | labeled emails of a contact (WORK, HOME, PERSONAL, OTHER)           |
 | `contact_phones` | labeled phone numbers of a contact                                  |
 
+## API errors
+
+Every error response has the same JSON shape (`common/response/ErrorResponse`):
+
+```json
+{
+  "timestamp": "2026-12-11T10:15:30Z",
+  "status": 400,
+  "error": "Bad Request",
+  "code": "VALIDATION_FAILED",
+  "message": "Request validation failed",
+  "path": "/api/auth/register",
+  "fieldErrors": [
+    { "field": "email", "message": "must be a well-formed email address" }
+  ]
+}
+```
+
+`fieldErrors` only appears for validation errors. Clients should branch on `code`:
+
+| code                     | status | when                                                       |
+|--------------------------|--------|------------------------------------------------------------|
+| `VALIDATION_FAILED`      | 400    | a field or parameter breaks a validation rule              |
+| `MALFORMED_REQUEST`      | 400    | the body is missing or isn't valid JSON                    |
+| `BAD_REQUEST`            | 400    | wrong parameter type, missing parameter, or a business rule |
+| `UNAUTHORIZED`           | 401    | not logged in / invalid token (from PR6)                   |
+| `FORBIDDEN`              | 403    | logged in but not allowed (from PR6)                       |
+| `NOT_FOUND`              | 404    | resource or endpoint doesn't exist                         |
+| `METHOD_NOT_ALLOWED`     | 405    | wrong HTTP method for the endpoint                         |
+| `CONFLICT`               | 409    | clashes with existing data, e.g. email already registered  |
+| `UNSUPPORTED_MEDIA_TYPE` | 415    | body isn't `application/json`                              |
+| `INTERNAL_ERROR`         | 500    | unexpected server error; details are only in the logs      |
+
+In code, throw `ResourceNotFoundException`, `ConflictException` or `BadRequestException` from
+`common/exception`; `GlobalExceptionHandler` turns them into this response and logs them
+(4xx at WARN, 5xx at ERROR with stack trace).
+
 ## Running the tests
 
 ```
@@ -135,28 +172,28 @@ git remote -v
 
 Rules:
 
-- `main` is for releases only. `develop` is the integration branch. Nobody commits directly to either,
-  including on the fork.
-- Every task gets its own branch from the latest upstream `develop`:
+- `main` is the integration branch; reviewed PRs are merged into it. Nobody commits directly to
+  `main`, including on the fork.
+- Every task gets its own branch from the latest upstream `main`:
   ```
-  git checkout develop
-  git pull upstream develop
-  git push origin develop                     # keep the fork's develop in sync
+  git checkout main
+  git pull upstream main
+  git push origin main                        # keep the fork's main in sync
   git checkout -b feature/prNN-short-name     # fix/... for bug fixes
   ```
 - Push the branch to your fork, then open a PR from `your-fork:feature/prNN-...` into
-  `upstream:develop`:
+  `upstream:main`:
   ```
   git push -u origin feature/prNN-short-name
   ```
 - One concern per PR, with its own tests, kept under ~400 changed lines.
 - Each PR fills in the PR template and closes its GitHub issue.
-- Before opening a PR, run `git pull --no-rebase upstream develop` on the branch so it's built on
+- Before opening a PR, run `git pull --no-rebase upstream main` on the branch so it's built on
   the latest code. `--no-rebase` merges explicitly (fast-forwarding when possible); without it, newer
   Git versions stop with "Need to specify how to reconcile divergent branches".
 - If a feature depends on an unmerged one, branch off that feature and point its PR at that branch.
-  After the parent merges, pull upstream `develop` into it and re-point the PR at `develop`.
-- After a PR merges, sync `develop` from upstream and delete the branch.
+  After the parent merges, pull upstream `main` into it and re-point the PR at `main`.
+- After a PR merges, sync `main` from upstream and delete the branch.
 
 ### Commit messages
 
