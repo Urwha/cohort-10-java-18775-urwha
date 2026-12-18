@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.SQLException;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -160,11 +161,14 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void dataIntegrityViolationReturns409WithoutDatabaseDetails() throws Exception {
+    void dataIntegrityViolationReturns409WithoutDatabaseDetails(CapturedOutput output) throws Exception {
         mockMvc.perform(get("/test/data-integrity"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONFLICT"))
-                .andExpect(content().string(not(containsString("ux_users_email"))));
+                .andExpect(content().string(not(containsString("ux_users_email"))))
+                .andExpect(content().string(not(containsString("taken@example.com"))));
+
+        assertThat(output).contains("constraint=ux_users_email").doesNotContain("taken@example.com");
     }
 
     @Test
@@ -246,8 +250,11 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/data-integrity")
         void dataIntegrity() {
-            throw new DataIntegrityViolationException(
-                    "Cannot insert duplicate key row in object 'dbo.users' with unique index 'ux_users_email'");
+            String dbMessage = "Cannot insert duplicate key row in object 'dbo.users' with unique index "
+                    + "'ux_users_email'. The duplicate key value is (taken@example.com).";
+            throw new DataIntegrityViolationException(dbMessage,
+                    new org.hibernate.exception.ConstraintViolationException(
+                            dbMessage, new SQLException(dbMessage), "ux_users_email"));
         }
 
         @GetMapping("/boom")

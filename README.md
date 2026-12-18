@@ -70,6 +70,16 @@ Never edit a migration that has already run. Add a new `V<next>__description.sql
 | `contact_emails` | labeled emails of a contact (WORK, HOME, PERSONAL, OTHER)           |
 | `contact_phones` | labeled phone numbers of a contact                                  |
 
+## API endpoints
+
+Full request/response details are in Swagger UI.
+
+| Method | Path                 | Description                                                    |
+|--------|----------------------|----------------------------------------------------------------|
+| POST   | `/api/auth/register` | create an account (email and/or phone); returns 201 with user |
+
+Passwords are stored as BCrypt hashes and are never returned by the API.
+
 ## API errors
 
 Every error produced by the application's own endpoints (controllers under `/api`) has the same JSON
@@ -101,6 +111,7 @@ covered and return Spring Boot's own response format.
 | `FORBIDDEN`              | 403    | logged in but not allowed (from PR6)                       |
 | `NOT_FOUND`              | 404    | resource or endpoint doesn't exist                         |
 | `METHOD_NOT_ALLOWED`     | 405    | wrong HTTP method for the endpoint                         |
+| `NOT_ACCEPTABLE`         | 406    | the `Accept` header asks for a format other than JSON      |
 | `CONFLICT`               | 409    | clashes with existing data, e.g. email already registered  |
 | `UNSUPPORTED_MEDIA_TYPE` | 415    | body isn't `application/json`                              |
 | `INTERNAL_ERROR`         | 500    | unexpected server error; details are only in the logs      |

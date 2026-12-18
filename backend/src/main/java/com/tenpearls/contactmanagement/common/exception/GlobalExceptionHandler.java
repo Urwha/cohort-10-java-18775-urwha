@@ -130,8 +130,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex,
                                                              HttpServletRequest request) {
-        log.warn("{} {} -> data integrity violation: {}", request.getMethod(), request.getRequestURI(),
-                ex.getMostSpecificCause().getMessage());
+        // Only the constraint name: the database message can contain the rejected values (e.g. an email)
+        log.warn("{} {} -> data integrity violation, constraint={}", request.getMethod(), request.getRequestURI(),
+                ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException cve
+                        ? cve.getConstraintName() : null);
         return build(ErrorCode.CONFLICT, "The request conflicts with existing data", request);
     }
 
