@@ -21,7 +21,7 @@ A web app where users register or log in with email or phone, then manage their 
 ```
 backend/    Spring Boot REST API
 frontend/   React app (Vite)
-.github/    PR template and CI workflows (backend, frontend)
+.github/    PR template and backend CI workflow
 ```
 
 Backend packages (`com.tenpearls.contactmanagement`): `config`, `common` (exception, response,
@@ -42,7 +42,7 @@ audit, util), `security`, `auth`, `user`, `contact`. Each feature package is spl
    Optional: `JWT_EXPIRATION` (default `24h`) and `CORS_ALLOWED_ORIGINS` (default `http://localhost:5173`).
 3. Start the app from the `backend` folder:
    ```
-   ./gradlew bootRun        # Windows: gradlew.bat bootRun
+   ./gradlew bootRun        # Windows PowerShell: .\gradlew.bat bootRun (the .\ is required)
    ```
 4. Check it:
    - Health: http://localhost:8080/actuator/health
@@ -73,7 +73,7 @@ Never edit a migration that has already run. Add a new `V<next>__description.sql
 
 ## Running the frontend
 
-**Prerequisites:** Node.js 22.22 or newer (CI uses Node 24), and the backend running on port 8080.
+**Prerequisites:** Node.js 22.22 or newer, and the backend running on port 8080.
 
 ```
 cd frontend
